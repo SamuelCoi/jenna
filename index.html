@@ -84,6 +84,20 @@ html{touch-action:manipulation}button,a,input,label{touch-action:manipulation}
 .stars button{color:#c9d1da}
 .stars button.on{color:var(--star)}
 @media (prefers-color-scheme:dark){.stars button{color:#3b4755}.stars button.on{color:var(--star)}}
+@keyframes fadeUp{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+@keyframes amtIn{from{opacity:.2;transform:translateY(4px)}to{opacity:1;transform:none}}
+#step2:not(.hidden),#step3:not(.hidden){animation:fadeUp .45s ease both}
+#selAmt{display:inline-block}
+#selAmt.flash{animation:amtIn .3s ease both}
+.seg button,.stepper button,.stars button,.chip,.primary,.ghost{transition:border-color .25s ease,background-color .25s ease,color .25s ease,transform .15s ease,opacity .3s ease}
+.seg button:active,.stepper button:active,.chip:active,.primary:active{transform:scale(.97)}
+
+.stepper output{display:inline-block}
+.stepper output.flash{animation:amtIn .3s ease both}
+.stars button.on{transform:none}
+.stars button{transition:color .35s ease,filter .35s ease}
+.stars button.on{filter:drop-shadow(0 0 5px rgba(242,169,0,.28))}
+.stars button:active{transform:none}
 </style>
 </head>
 <body>
@@ -153,9 +167,7 @@ html{touch-action:manipulation}button,a,input,label{touch-action:manipulation}
     <p style="color:var(--muted);font-size:.95rem;margin:0">Thank you for spending time on the mountain with me. Hope to see you out there again soon. &ndash; Jenna</p>
   </div>
 
-  <div class="hidden" id="tiplink" style="text-align:center;margin-top:28px">
-    <span class="avatar-slot" data-size="104" style="display:flex;justify-content:center"></span>
-    <p style="font-weight:600;margin:12px 0 4px">Thanks for skiing with me! &ndash; Jenna</p>
+  <div class="hidden" id="tiplink" style="text-align:center;margin-top:6px;margin-bottom:28px">
     <p style="color:var(--muted);font-size:.9rem;margin:0">Want to say thanks with a tip online? <a href="#" id="showTip" style="color:var(--accent)">Here's the link</a>.</p>
   </div>
 
@@ -268,12 +280,16 @@ html{touch-action:manipulation}button,a,input,label{touch-action:manipulation}
     var b=document.createElement('button'); b.type='button'; b.textContent='\u2605'; b.setAttribute('aria-label',i+' star'+(i>1?'s':''));
     b.setAttribute('data-n',i); starsEl.appendChild(b);
   }
-  function paintStars(){ var bs=starsEl.children; for(var i=0;i<bs.length;i++) bs[i].className=(i<rating)?'on':''; }
+  function paintStars(){
+    var bs=starsEl.children;
+    for(var i=0;i<bs.length;i++) bs[i].className=(i<rating)?'on':'';
+  }
   starsEl.onclick=function(e){ var n=e.target.getAttribute&&e.target.getAttribute('data-n'); if(n){ rating=+n; paintStars(); $('err').textContent=''; } };
-  function paintDays(){ $('days').textContent=days+(days===1?' day':' days'); }
+  function flashEl(el){ el.classList.remove('flash'); void el.offsetWidth; el.classList.add('flash'); }
+  function paintDays(){ $('days').textContent=days+(days===1?' day':' days'); flashEl($('days')); }
   function paintPeople(){
     var one=(type==='kids')?'child':'person', many=(type==='kids')?'children':'people';
-    $('kids').textContent=people+' '+(people===1?one:many);
+    $('kids').textContent=people+' '+(people===1?one:many); flashEl($('kids'));
   }
   $('minus').onclick=function(){ if(days>1){days--;paintDays();} };
   $('plus').onclick=function(){ if(days<5){days++;paintDays();} };
@@ -303,8 +319,10 @@ html{touch-action:manipulation}button,a,input,label{touch-action:manipulation}
     if(el&&el.getAttribute&&el.getAttribute('data-t')) setType(el.getAttribute('data-t'));
   };
 
+  var TEST_NAMES=['test','prueba']; // typing one of these as the name skips the email (for testing)
   function submitFeedback(){
     var nm=$('name').value.trim();
+    if(TEST_NAMES.indexOf(nm.toLowerCase())!==-1) return; // test mode: skip sending the email
     var data={
       access_key:WEB3FORMS_KEY,
       subject:'New lesson feedback: '+nm+' ('+RATINGS[rating-1]+')',
@@ -338,9 +356,9 @@ html{touch-action:manipulation}button,a,input,label{touch-action:manipulation}
     if(rating<4){ $('step3').className=''; try{ window.scrollTo(0,0); }catch(e){} return; }
     $('step2').className='';
     if(mode==='1'){
-      pcts=[25,20,15,10]; selected=15;
+      pcts=[25,20,15,10]; selected=null;
       $('tipTitle').textContent='Say thanks with a tip';
-      $('tiplink').className=''; $('thanksCard').className='hidden';
+      $('tiplink').className='';
     } else {
       $('tipcards').className='';
     }
@@ -361,7 +379,7 @@ html{touch-action:manipulation}button,a,input,label{touch-action:manipulation}
   }
   function updateTips(){
     var a=amount();
-    $('selAmt').textContent=a?fmt(a):'\u2013';
+    $('selAmt').textContent=a?fmt(a):'\u2013'; (function(el){ el.classList.remove('flash'); void el.offsetWidth; if(a) el.classList.add('flash'); })($('selAmt'));
     $('pay').className=a?'pay':'pay off';
     var w=WISE_URL, r=REVOLUT_URL;
     if(a){ w+='?amount='+a+'&currency=CAD'; r+='?currency=CAD&amount='+(a*100); }
