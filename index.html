@@ -56,6 +56,34 @@ textarea{min-height:90px;resize:vertical}
 .seg button{display:block;width:100%;text-align:left;padding:12px 14px;border-radius:12px;border:2px solid var(--line);background:var(--card);color:var(--text);font:inherit;cursor:pointer}
 .seg button small{display:block;color:var(--muted);font-size:.8rem}
 .seg button.sel{border-color:var(--accent);background:var(--soft)}
+:root{--bg:#ffffff;--card:#ffffff;--text:#2a313a;--muted:#7b8591;--line:#e9edf1;--accent:#3d8ea6;--accent-text:#fff;--soft:#f1f7f9}
+@media (prefers-color-scheme:dark){:root{--bg:#12171d;--card:#12171d;--text:#e4e8ed;--muted:#8d98a6;--line:#252d37;--accent:#5bb5cf;--accent-text:#0c1a20;--soft:#18262d}}
+body{font-weight:400;line-height:1.6}
+main{padding:36px 22px 56px}
+h1{font-weight:400;font-size:1.6rem;letter-spacing:-.01em;font-family:Georgia,"Times New Roman",serif}
+#thanksCard p:nth-of-type(1),#tipTitle{font-family:Georgia,"Times New Roman",serif;font-weight:400}
+#tipTitle{font-size:1.25rem}
+.card{border:0;box-shadow:none;padding:0;margin-bottom:34px;border-radius:0}
+.avatar{border:0}
+.opt{border:1px solid var(--line);border-radius:14px;font-weight:400;padding:15px 16px}
+.opt.sel{border-color:var(--accent);background:var(--soft)}
+.pct{font-weight:500}
+.amt{font-size:1.1rem;font-weight:500;color:var(--text)}
+.pay a{font-weight:600;border-radius:14px}
+.pay a.alt{border-width:1px}
+.primary{font-weight:600;border-radius:14px}
+.sel-amt{font-weight:600}
+.fine{color:#8d98a6;opacity:.85}
+#thanksCard{border-bottom:1px solid var(--line);padding-bottom:30px}
+html{touch-action:manipulation}button,a,input,label{touch-action:manipulation}
+.opt{transition:border-color .25s ease,background-color .25s ease,transform .15s ease}
+.opt:active{transform:scale(.985)}
+.pay a{transition:opacity .3s ease,background-color .25s ease}
+#amounts .pct small{color:var(--accent);font-size:.75rem;letter-spacing:.02em}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+.stars button{color:#c9d1da}
+.stars button.on{color:var(--star)}
+@media (prefers-color-scheme:dark){.stars button{color:#3b4755}.stars button.on{color:var(--star)}}
 </style>
 </head>
 <body>
@@ -119,7 +147,11 @@ textarea{min-height:90px;resize:vertical}
 <section id="step2" class="hidden">
   <h1>Thank you!</h1>
   <p class="lead" id="leadB">Your feedback was sent. It really helps me improve my lessons.</p>
-  <p id="extraThanks" style="color:var(--muted);font-size:.9rem;margin:-4px 0 0">Entirely optional: tips are never expected, but always appreciated.</p>
+  <div class="card" id="thanksCard" style="text-align:center;padding:22px 20px">
+    <span class="avatar-slot" data-size="88" style="display:flex;justify-content:center"></span>
+    <p style="font-weight:700;font-size:1.1rem;margin:14px 0 4px">It was a real pleasure skiing with you!</p>
+    <p style="color:var(--muted);font-size:.95rem;margin:0">Thank you for spending time on the mountain with me. Hope to see you out there again soon. &ndash; Jenna</p>
+  </div>
 
   <div class="hidden" id="tiplink" style="text-align:center;margin-top:28px">
     <span class="avatar-slot" data-size="104" style="display:flex;justify-content:center"></span>
@@ -130,10 +162,9 @@ textarea{min-height:90px;resize:vertical}
   <div id="tipcards" class="hidden">
     <div class="card">
       <div style="display:flex;align-items:center;gap:12px;margin-bottom:12px">
-        <span class="avatar-slot" data-size="56"></span>
         <div>
-          <strong id="tipTitle">Support Jenna with a tip</strong>
-          <div style="color:var(--muted);font-size:.85rem" id="tipSub">Thanks for skiing with me! &ndash; Jenna</div>
+          <strong id="tipTitle">Want to give a little extra thank you?</strong>
+          <div style="color:var(--muted);font-size:.85rem" id="tipSub">Tips are optional and never expected, but always appreciated.</div>
         </div>
       </div>
       <p class="base" id="base"></p>
@@ -152,7 +183,7 @@ textarea{min-height:90px;resize:vertical}
         <a id="rev" href="#" target="_blank" rel="noopener">Pay with Revolut</a>
         <a id="wise" class="alt" href="#" target="_blank" rel="noopener">Pay with Wise</a>
       </div>
-      <div class="fine">Tips are never expected, but always appreciated. Amounts in CAD. If the amount doesn't appear automatically in the app, just type the amount shown above. Suggested amounts are calculated on the standard price of the lessons you entered.</div>
+      <div class="fine">Tips are never expected, but always appreciated. Amounts in CAD. If the amount doesn't appear automatically in the app, just type the amount shown above. Amounts are calculated on the standard price of the lessons you entered.</div>
     </div>
     <p style="text-align:center;margin:4px 0 0"><a href="#" id="noTip" style="color:var(--muted);font-size:.9rem">Not this time</a></p>
   </div>
@@ -201,8 +232,8 @@ textarea{min-height:90px;resize:vertical}
     return PRIV[tier]*days;
   }
 
-  var type='', days=1, people=1, rating=0, selected=18; // selected: percent or 'custom'
-  var pcts=[20,18,15,10];
+  var type='', days=1, people=1, rating=0, selected=null; // selected: percent or 'custom'
+  var pcts=[25,20,15,10];
   var params;
   try{ params=new URLSearchParams(location.search); }catch(e){ params=null; }
   var src=(params&&params.get('s'))||'';
@@ -307,9 +338,9 @@ textarea{min-height:90px;resize:vertical}
     if(rating<4){ $('step3').className=''; try{ window.scrollTo(0,0); }catch(e){} return; }
     $('step2').className='';
     if(mode==='1'){
-      pcts=[20,18,15,10]; selected=15;
+      pcts=[25,20,15,10]; selected=15;
       $('tipTitle').textContent='Say thanks with a tip';
-      $('tiplink').className='';
+      $('tiplink').className=''; $('thanksCard').className='hidden';
     } else {
       $('tipcards').className='';
     }
@@ -341,17 +372,17 @@ textarea{min-height:90px;resize:vertical}
   }
   function describe(){
     var d=days+(days===1?' day':' days');
-    if(type==='private') return 'Private lesson \u00B7 '+d+' \u2013 suggested amounts:';
-    if(type==='adult') return people+(people===1?' person':' people')+' in your party \u00B7 '+d+' of group lessons \u2013 suggested amounts:';
-    return people+(people===1?' child':' children')+' \u00B7 '+d+' of lessons \u2013 suggested amounts:';
+    if(type==='private') return 'Private lesson \u00B7 '+d+' \u2013 choose an option:';
+    if(type==='adult') return people+(people===1?' person':' people')+' in your party \u00B7 '+d+' of group lessons \u2013 choose an option:';
+    return people+(people===1?' child':' children')+' \u00B7 '+d+' of lessons \u2013 choose an option:';
   }
   function renderTips(){
     var value=totalValue();
-    $('tipSub').textContent=(type==='kids'?'For parents \u00B7 ':'')+'Thanks for skiing with me! \u2013 Jenna';
+    $('tipSub').textContent=(type==='kids'?'For parents \u00B7 ':'')+'Tips are optional and never expected, but always appreciated.';
     $('base').textContent=describe();
     var html='';
     pcts.forEach(function(p){
-      var sug=(p===18&&mode!=='1')?'<small>Suggested</small>':'';
+      var sug='';
       html+='<button type="button" class="opt" data-p="'+p+'"><div class="pct">'+p+'%'+sug+'</div><div class="amt">'+fmt(value*p/100)+'</div></button>';
     });
     $('amounts').innerHTML=html;
@@ -376,7 +407,7 @@ textarea{min-height:90px;resize:vertical}
     $('h1a').textContent='Thank you!';
     $('leadA').textContent='If you enjoyed the lessons, you can support Jenna in a few seconds. Tips are never expected, but always appreciated.';
     $('send').textContent='Continue';
-    $('leadB').textContent='Here is an easy guide based on the lessons you entered.'; $('extraThanks').className='hidden';
+    $('leadB').textContent='Here is an easy guide based on the lessons you entered.'; $('thanksCard').className='hidden';
     $('send').onclick=function(){
       if(!type){ $('err').textContent='Please choose the type of lesson.'; return; }
       $('step1').className='hidden'; $('step2').className=''; $('tipcards').className='';
