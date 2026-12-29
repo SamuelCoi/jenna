@@ -119,6 +119,7 @@ textarea{min-height:90px;resize:vertical}
 <section id="step2" class="hidden">
   <h1>Thank you!</h1>
   <p class="lead" id="leadB">Your feedback was sent. It really helps me improve my lessons.</p>
+  <p id="extraThanks" style="color:var(--muted);font-size:.9rem;margin:-4px 0 0">Entirely optional: tips are never expected, but always appreciated.</p>
 
   <div class="hidden" id="tiplink" style="text-align:center;margin-top:28px">
     <span class="avatar-slot" data-size="104" style="display:flex;justify-content:center"></span>
@@ -375,7 +376,7 @@ textarea{min-height:90px;resize:vertical}
     $('h1a').textContent='Thank you!';
     $('leadA').textContent='If you enjoyed the lessons, you can support Jenna in a few seconds. Tips are never expected, but always appreciated.';
     $('send').textContent='Continue';
-    $('leadB').textContent='Here is an easy guide based on the lessons you entered.';
+    $('leadB').textContent='Here is an easy guide based on the lessons you entered.'; $('extraThanks').className='hidden';
     $('send').onclick=function(){
       if(!type){ $('err').textContent='Please choose the type of lesson.'; return; }
       $('step1').className='hidden'; $('step2').className=''; $('tipcards').className='';
